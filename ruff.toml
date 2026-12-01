@@ -1,0 +1,15 @@
+# Syntax errors and pyflakes only. The analysis scripts are not held to
+# an import-order or line-length rule.
+
+target-version = "py312"
+src = ["src", "tests"]
+
+[lint]
+select = ["E9", "F"]
+
+[lint.per-file-ignores]
+# Imported next to pandas and not referenced.
+"src/03_model.py" = ["F401"]
+# True/1 and False/0 are one key each. The map lists both spellings
+# because the CSVs use either, and both spellings map to the same bool.
+"src/validate_data.py" = ["F601"]
