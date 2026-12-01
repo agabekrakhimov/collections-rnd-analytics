@@ -76,7 +76,10 @@ An interactive, self-contained dashboard (`outputs/dashboard.html`) — open it 
 ```
 collections-rnd-analytics/
 ├── README.md                  ← you are here
+├── Dockerfile                 ← Python 3.12 image, default command is the pipeline
+├── Makefile                   ← install, test, lint, run
 ├── requirements.txt
+├── ruff.toml
 ├── run_all.sh                 ← reproduce everything in one command
 ├── data/                      ← generated synthetic CSVs (+ kpis.json)
 ├── sql/
@@ -114,16 +117,45 @@ A simulated portfolio of **8,000 delinquent accounts**: `customers`, `accounts`,
 
 ---
 
-## Run it yourself
+## Quick start
+
+From the project root:
 
 ```bash
-# 1. clone, then from the project root:
-python -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+make install   # creates .venv and installs requirements.txt
+make test      # unit tests, then the checked-in table checks
+make lint
+make run       # regenerate data, validate, charts, both models
+```
 
-# 2. reproduce the full pipeline
+`make run` is `run_all.sh`. Matplotlib uses the Agg backend, so the PNGs
+are written on a machine with no display. Charts land in `outputs/charts/`.
+Open `outputs/dashboard.html` in a browser. That page is a static Chart.js
+summary of the published numbers.
+
+The image uses Python 3.12, the same version CI uses. Its default command is `make run`.
+
+```bash
+docker build -t collections-rnd .
+docker run --rm collections-rnd            # full pipeline
+docker run --rm collections-rnd make test
+```
+
+Mount the two directories the scripts write if you want the files on the host:
+
+```bash
+docker run --rm \
+  -v "$PWD/data:/app/data" \
+  -v "$PWD/outputs:/app/outputs" \
+  collections-rnd
+```
+
+Without Make, from an activated virtualenv (`python -m venv .venv`, then
+`source .venv/bin/activate`; on Windows, `.venv\Scripts\activate`):
+
+```bash
 bash run_all.sh
-#   …or run the steps individually:
+# or the steps on their own:
 cd src
 python 01_generate_data.py
 python validate_data.py
@@ -132,9 +164,46 @@ python 03_model.py
 python 04_text_analytics.py
 ```
 
-All charts land in `outputs/charts/`; open `outputs/dashboard.html` in a browser.
+### Data flow
 
-`run_all.sh` checks the generated tables before the charts and the model run.
+`src/metrics.py` is the shared definition of delinquency buckets, contact
+rollups, recovery rates, and call-intent tags. The generator, the validator,
+the EDA, the transcript script, and the tests all call it.
+
+```mermaid
+flowchart TD
+    metrics["src/metrics.py"]
+    gen["01_generate_data.py"]
+    tables["data CSVs: customers, accounts, contacts, payments, transcripts"]
+    validate["validate_data.py"]
+    eda["02_eda_signals.py"]
+    model["03_model.py"]
+    nlp["04_text_analytics.py"]
+
+    metrics --> gen
+    metrics --> validate
+    metrics --> eda
+    metrics --> nlp
+    gen --> tables
+    tables --> validate
+    tables --> eda
+    tables --> model
+    tables --> nlp
+    eda --> edaOut["charts 01-05 and data/kpis.json"]
+    model --> modelOut["charts 06-08, model_scores.csv, model_metrics.json"]
+    nlp --> nlpOut["charts 09-10 and text_signal_metrics.json"]
+```
+
+`run_all.sh` runs generation, then validation, then the EDA, the propensity
+model, and the transcript model. Generation uses a fixed seed (`numpy`
+generator 42), so a rerun reproduces the same tables.
+`validate_data.py` checks keys, allowed values, bucket boundaries, contact
+rollups, and the 60-day payment window, and it checks `data/kpis.json` when
+that file is already there. The EDA step is what writes `kpis.json`.
+
+`sql/collections_analysis.sql` is the same questions written for a warehouse,
+kept next to the Python pipeline. `outputs/dashboard.html` is a hand-built
+Chart.js page of those findings.
 
 ---
 
@@ -150,6 +219,8 @@ delinquency bucket used to be written as `NaN`, which Python accepts and a
 normal JSON parser does not.
 
 ```bash
+make test
+# which is:
 pytest -q
 python src/validate_data.py
 ```
