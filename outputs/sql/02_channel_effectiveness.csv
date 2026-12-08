@@ -1,0 +1,5 @@
+channel,attempts,engagement_rate,ptp_rate
+call,15956,0.415,0.12
+whatsapp,5355,0.39,0.119
+email,5382,0.303,0.092
+sms,8888,0.298,0.083

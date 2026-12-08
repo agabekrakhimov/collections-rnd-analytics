@@ -1,0 +1,5 @@
+delinquency_bucket,recovery_rate,avg_balance,accounts
+1-15 DPD,0.272,3740.0,4784
+31-60 DPD,0.23,3850.0,1803
+61-90 DPD,0.177,3859.0,951
+90+ DPD,0.152,3792.0,462

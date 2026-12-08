@@ -1,0 +1,23 @@
+sql/collections_analysis.sql
+7 queries -> outputs/sql/
+
+1. PORTFOLIO SNAPSHOT
+   4 rows, 6 columns -> 01_portfolio_snapshot.csv
+
+2. CHANNEL EFFECTIVENESS
+   4 rows, 4 columns -> 02_channel_effectiveness.csv
+
+3. BEST TIME TO CONTACT
+   20 rows, 4 columns -> 03_best_time_to_contact.csv
+
+4. CONTACT INTENSITY vs RECOVERY
+   4 rows, 3 columns -> 04_contact_intensity_vs_recovery.csv
+
+5. PROMISE-TO-PAY LIFT
+   4 rows, 4 columns -> 05_promise_to_pay_lift.csv
+
+6. EARLY-INTERVENTION HYPOTHESIS
+   4 rows, 4 columns -> 06_early_intervention_hypothesis.csv
+
+7. HIGH-VALUE WATCHLIST
+   100 rows, 8 columns -> 07_high_value_watchlist.csv
