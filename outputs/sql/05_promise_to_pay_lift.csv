@@ -1,0 +1,5 @@
+risk_band,has_ptp,accounts,recovery_rate
+prime,0,2464,0.23
+prime,1,1927,0.453
+subprime,0,2609,0.104
+subprime,1,1000,0.239

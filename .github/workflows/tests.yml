@@ -16,5 +16,7 @@ jobs:
         run: pip install -r requirements.txt
       - name: Unit tests
         run: pytest -q
+      - name: Run the SQL library
+        run: python src/run_sql.py
       - name: Check the checked-in tables
         run: python src/validate_data.py

@@ -1,0 +1,5 @@
+delinquency_bucket,accounts,recovery_rate_60d,balance_at_risk,dollars_recovered,dollar_recovery_rate
+1-15 DPD,4784,0.272,17892156.0,4887379.0,0.273
+31-60 DPD,1803,0.23,6941419.0,1720797.0,0.248
+61-90 DPD,951,0.177,3670084.0,770838.0,0.21
+90+ DPD,462,0.152,1751912.0,379666.0,0.217

@@ -87,11 +87,13 @@ collections-rnd-analytics/
 │   ├── 03_model.py            ← recovery-propensity model (LogReg vs Gradient Boosting)
 │   ├── 04_text_analytics.py   ← NLP on call transcripts (TF-IDF + intent tagging)
 │   ├── metrics.py             ← shared buckets, rollups, rates, intent tags
-│   └── validate_data.py       ← input checks (keys, domains, rollups, KPIs)
-├── tests/                     ← unit tests for metrics + validation
+│   ├── validate_data.py       ← input checks (keys, domains, rollups, KPIs)
+│   └── run_sql.py             ← run the SQL library in DuckDB
+├── tests/                     ← unit tests for metrics, validation, and SQL
 ├── .github/workflows/tests.yml
 ├── outputs/
 │   ├── charts/                ← 10 PNG charts
+│   ├── sql/                   ← one CSV per analytical query
 │   ├── dashboard.html         ← interactive dashboard
 │   ├── model_scores.csv       ← per-account recovery probability + decile
 │   └── *_metrics.json
@@ -105,7 +107,8 @@ A simulated portfolio of **8,000 delinquent accounts**: `customers`, `accounts`,
 
 ### Methods
 - **SQL** — cohorting, recovery rates by bucket, channel & timing analysis,
-  stratified promise-to-pay lift, high-value watchlist (BigQuery/Snowflake-style).
+  stratified promise-to-pay lift, high-value watchlist. The library runs
+  locally in DuckDB (`python src/run_sql.py`).
 - **EDA / signals** — pandas + matplotlib.
 - **Modelling** — scikit-learn `Pipeline` (scaling + one-hot), Logistic Regression
   vs Gradient Boosting, evaluated on ROC-AUC / PR-AUC, with decile lift.
@@ -138,6 +141,27 @@ All charts land in `outputs/charts/`; open `outputs/dashboard.html` in a browser
 
 ---
 
+## SQL library
+
+The seven queries in `sql/collections_analysis.sql` run on the checked-in
+CSVs. `src/run_sql.py` loads `accounts`, `contacts`, `customers`, `payments`,
+and `transcripts` into DuckDB and executes each numbered statement. One CSV
+per query, and a short `summary.txt`, land in `outputs/sql/`.
+
+```bash
+python src/run_sql.py
+```
+
+DuckDB runs the file as written. `USING` joins and `CASE WHEN engaged` are
+valid, and the `True`/`False` flags on contacts come in as booleans.
+
+`pytest` covers this path. `tests/test_sql_queries.py` runs every numbered
+query and checks the results against `data/kpis.json`: 60-day recovery by
+delinquency bucket and channel engagement, both to 3 decimal places, plus
+the overall recovery rate on `accounts`.
+
+---
+
 ## Checks
 
 Bucket boundaries, contact rollups, recovery rates, promise-to-pay lift, and
@@ -151,6 +175,7 @@ normal JSON parser does not.
 
 ```bash
 pytest -q
+python src/run_sql.py
 python src/validate_data.py
 ```
 
@@ -175,4 +200,4 @@ python src/validate_data.py
 
 ## Author
 **Ogabek** · built as a portfolio project demonstrating collections R&D analytics.
-Stack: Python (pandas, scikit-learn, matplotlib), SQL, Chart.js.
+Stack: Python (pandas, scikit-learn, matplotlib, DuckDB), SQL, Chart.js.
